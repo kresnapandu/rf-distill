@@ -3,13 +3,16 @@
 Logit-level knowledge distillation of RF engineering diagnosis into a small open model.
 Teacher: Qwen3.8-27B (AWQ INT4, `cyankiwi/Qwen3.8-27B-AWQ-INT4`), prompted with a long RF troubleshooting playbook. Student: Qwen3.5-2B (same tokenizer), trained without the playbook to match the teacher's token distributions (KL) plus cross-entropy, so the playbook is distilled into the weights.
 
+- Adapter (KD, α=0.5): [crashna/rf-distill-qwen3.5-2b-kd](https://huggingface.co/crashna/rf-distill-qwen3.5-2b-kd)
+- Data (scenarios, teacher answers, top-20 logprobs): [crashna/rf-distill-kd-data](https://huggingface.co/datasets/crashna/rf-distill-kd-data)
+
 | Step | What | Where | Status |
 |---|---|---|---|
 | 1 | Synthetic KPI scenarios + rule-based labels | `generator/` | done |
 | 2 | Teacher generates answers (vLLM, JSON-constrained) | Kaggle T4 | done |
 | 3 | Rejection sampling vs labels + teacher top-k logprobs on kept answers | Kaggle T4 | done |
 | 4 | Student training: LoRA r64 (fp16 base), loss = α·KL(teacher top-k ‖ student) + (1−α)·CE | Kaggle T4 | done |
-| 5 | Eval: student base vs SFT-only vs KD vs teacher; publish | Kaggle / HF | eval done, publish todo |
+| 5 | Eval: student base vs SFT-only vs KD vs teacher; publish | Kaggle / HF | done |
 
 `claude_reference/` (Claude API) is **inactive**: kept only as a frontier reference (12-scenario pilot scored 12/12). It is not part of the pipeline and refuses to run without `--approved`, which is passed only after the owner approves that specific paid run. `teacher/prompt.py` (playbook + JSON schema) is shared with the open-source teacher.
 

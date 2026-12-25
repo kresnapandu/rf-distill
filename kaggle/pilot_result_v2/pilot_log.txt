@@ -1,0 +1,115 @@
+== env
+name, memory.total [MiB], compute_cap
+Tesla T4, 15360 MiB, 7.5
+Tesla T4, 15360 MiB, 7.5
+python 3.13.16
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-api<=1.42.1,>=1.39, but you have opentelemetry-api 1.46.2 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-sdk<=1.42.1,>=1.39, but you have opentelemetry-sdk 1.46.2 which is incompatible.
+torch                                    2.14.0
+transformers                             5.20.2
+vllm                                     0.35.0
+xgrammar                                 0.2.9
+install 248s
+load 706s
+[A] rf00725 config_mismatch        -> config_mismatch        rc=OK flags=OK tok=609 fin=stop
+[A] rf02461 config_mismatch        -> config_mismatch        rc=OK flags=OK tok=412 fin=stop
+[A] rf01934 config_mismatch        -> config_mismatch        rc=OK flags=OK tok=527 fin=stop
+[A] rf01785 config_mismatch        -> config_mismatch        rc=OK flags=OK tok=694 fin=stop
+[A] rf00868 congestion             -> congestion             rc=OK flags=OK tok=578 fin=stop
+[A] rf03730 congestion             -> congestion             rc=OK flags=OK tok=439 fin=stop
+[A] rf01860 congestion             -> congestion             rc=OK flags=OK tok=457 fin=stop
+[A] rf00221 congestion             -> congestion             rc=OK flags=OK tok=489 fin=stop
+[A] rf04463 coverage_weak          -> coverage_weak          rc=OK flags=OK tok=829 fin=stop
+[A] rf03445 coverage_weak          -> coverage_weak          rc=OK flags=OK tok=691 fin=stop
+[A] rf00744 coverage_weak          -> coverage_weak          rc=OK flags=OK tok=641 fin=stop
+[A] rf02699 coverage_weak          -> coverage_weak          rc=OK flags=OK tok=696 fin=stop
+[A] rf00018 dead_or_sleeping_cell  -> dead_or_sleeping_cell  rc=OK flags=OK tok=554 fin=stop
+[A] rf04292 dead_or_sleeping_cell  -> dead_or_sleeping_cell  rc=OK flags=X tok=572 fin=stop
+[A] rf01617 dead_or_sleeping_cell  -> dead_or_sleeping_cell  rc=OK flags=OK tok=619 fin=stop
+[A] rf01737 dead_or_sleeping_cell  -> dead_or_sleeping_cell  rc=OK flags=X tok=464 fin=stop
+[A] rf04281 high_load_ok           -> high_load_ok           rc=OK flags=OK tok=620 fin=stop
+[A] rf03625 high_load_ok           -> high_load_ok           rc=OK flags=OK tok=445 fin=stop
+[A] rf03047 high_load_ok           -> high_load_ok           rc=OK flags=OK tok=573 fin=stop
+[A] rf03100 high_load_ok           -> high_load_ok           rc=OK flags=OK tok=508 fin=stop
+[A] rf04331 insufficient_data      -> insufficient_data      rc=OK flags=OK tok=399 fin=stop
+[A] rf00858 insufficient_data      -> insufficient_data      rc=OK flags=OK tok=319 fin=stop
+[A] rf04749 insufficient_data      -> insufficient_data      rc=OK flags=OK tok=290 fin=stop
+[A] rf01348 insufficient_data      -> insufficient_data      rc=OK flags=OK tok=318 fin=stop
+[A] rf01387 interference_quality   -> interference_quality   rc=OK flags=OK tok=977 fin=stop
+[A] rf00782 interference_quality   -> interference_quality   rc=OK flags=OK tok=665 fin=stop
+[A] rf03812 interference_quality   -> interference_quality   rc=OK flags=OK tok=684 fin=stop
+[A] rf02408 interference_quality   -> interference_quality   rc=OK flags=OK tok=541 fin=stop
+[A] rf00052 low_demand             -> low_demand             rc=OK flags=OK tok=684 fin=stop
+[A] rf00188 low_demand             -> low_demand             rc=OK flags=OK tok=512 fin=stop
+[A] rf03277 low_demand             -> low_demand             rc=OK flags=OK tok=717 fin=stop
+[A] rf02115 low_demand             -> low_demand             rc=OK flags=OK tok=806 fin=stop
+[A] rf02502 normal                 -> normal                 rc=OK flags=OK tok=674 fin=stop
+[A] rf02643 normal                 -> normal                 rc=OK flags=OK tok=673 fin=stop
+[A] rf02864 normal                 -> normal                 rc=OK flags=OK tok=610 fin=stop
+[A] rf02246 normal                 -> normal                 rc=OK flags=OK tok=564 fin=stop
+[A] rf03318 overshooting           -> overshooting           rc=OK flags=OK tok=1037 fin=stop
+[A] rf02728 overshooting           -> overshooting           rc=OK flags=OK tok=589 fin=stop
+[A] rf00736 overshooting           -> overshooting           rc=OK flags=OK tok=596 fin=stop
+[A] rf03443 overshooting           -> overshooting           rc=OK flags=OK tok=601 fin=stop
+[A] rf02884 sector_mapping_error   -> sector_mapping_error   rc=OK flags=OK tok=583 fin=stop
+[A] rf01905 sector_mapping_error   -> sector_mapping_error   rc=OK flags=OK tok=530 fin=stop
+[A] rf03227 sector_mapping_error   -> sector_mapping_error   rc=OK flags=OK tok=479 fin=stop
+[A] rf03709 sector_mapping_error   -> sector_mapping_error   rc=OK flags=X tok=571 fin=stop
+[A] rf01114 weak_5g_footprint      -> weak_5g_footprint      rc=OK flags=OK tok=632 fin=stop
+[A] rf01480 weak_5g_footprint      -> weak_5g_footprint      rc=OK flags=OK tok=582 fin=stop
+[A] rf04387 weak_5g_footprint      -> weak_5g_footprint      rc=OK flags=OK tok=667 fin=stop
+[A] rf02198 weak_5g_footprint      -> weak_5g_footprint      rc=OK flags=OK tok=561 fin=stop
+== arm A: 48 scen x 4 | valid 192/192 | root_cause 191/192 (99%) | flags 182/192 | both 181/192 (94%) | scenarios with >=1 correct sample 47/48 (98%)
+== arm A: 1394s | 111402 out tok | 580 tok/answer | 80 tok/s | est 5000 scen x 4: 40.3 h
+[B] rf00725 config_mismatch        -> config_mismatch        rc=OK flags=OK tok=2464 fin=stop
+[B] rf02461 config_mismatch        -> config_mismatch        rc=OK flags=OK tok=2024 fin=stop
+[B] rf01934 config_mismatch        -> config_mismatch        rc=OK flags=OK tok=2153 fin=stop
+[B] rf01785 config_mismatch        -> config_mismatch        rc=OK flags=OK tok=2598 fin=stop
+[B] rf00868 congestion             -> ?                      rc=X flags=X tok=5000 fin=length
+[B] rf03730 congestion             -> congestion             rc=OK flags=OK tok=2685 fin=stop
+[B] rf01860 congestion             -> congestion             rc=OK flags=OK tok=2751 fin=stop
+[B] rf00221 congestion             -> congestion             rc=OK flags=OK tok=2863 fin=stop
+[B] rf04463 coverage_weak          -> coverage_weak          rc=OK flags=OK tok=4097 fin=stop
+[B] rf03445 coverage_weak          -> coverage_weak          rc=OK flags=OK tok=3485 fin=stop
+[B] rf00744 coverage_weak          -> coverage_weak          rc=OK flags=OK tok=4242 fin=stop
+[B] rf02699 coverage_weak          -> coverage_weak          rc=OK flags=OK tok=2892 fin=stop
+[B] rf00018 dead_or_sleeping_cell  -> dead_or_sleeping_cell  rc=OK flags=OK tok=2255 fin=stop
+[B] rf04292 dead_or_sleeping_cell  -> dead_or_sleeping_cell  rc=OK flags=OK tok=4136 fin=stop
+[B] rf01617 dead_or_sleeping_cell  -> dead_or_sleeping_cell  rc=OK flags=OK tok=4814 fin=stop
+[B] rf01737 dead_or_sleeping_cell  -> dead_or_sleeping_cell  rc=OK flags=OK tok=4862 fin=stop
+[B] rf04281 high_load_ok           -> ?                      rc=X flags=X tok=5000 fin=length
+[B] rf03625 high_load_ok           -> ?                      rc=X flags=X tok=5000 fin=length
+[B] rf03047 high_load_ok           -> high_load_ok           rc=OK flags=OK tok=3874 fin=stop
+[B] rf03100 high_load_ok           -> high_load_ok           rc=OK flags=OK tok=3378 fin=stop
+[B] rf04331 insufficient_data      -> insufficient_data      rc=OK flags=OK tok=3230 fin=stop
+[B] rf00858 insufficient_data      -> ?                      rc=X flags=X tok=5000 fin=length
+[B] rf04749 insufficient_data      -> insufficient_data      rc=OK flags=OK tok=2619 fin=stop
+[B] rf01348 insufficient_data      -> insufficient_data      rc=OK flags=OK tok=2101 fin=stop
+[B] rf01387 interference_quality   -> interference_quality   rc=OK flags=OK tok=4119 fin=stop
+[B] rf00782 interference_quality   -> interference_quality   rc=OK flags=OK tok=3499 fin=stop
+[B] rf03812 interference_quality   -> interference_quality   rc=OK flags=OK tok=3680 fin=stop
+[B] rf02408 interference_quality   -> interference_quality   rc=OK flags=OK tok=3259 fin=stop
+[B] rf00052 low_demand             -> ?                      rc=X flags=X tok=5000 fin=length
+[B] rf00188 low_demand             -> ?                      rc=X flags=X tok=5000 fin=length
+[B] rf03277 low_demand             -> low_demand             rc=OK flags=OK tok=5000 fin=length
+[B] rf02115 low_demand             -> low_demand             rc=OK flags=OK tok=3449 fin=stop
+[B] rf02502 normal                 -> normal                 rc=OK flags=OK tok=4261 fin=stop
+[B] rf02643 normal                 -> normal                 rc=OK flags=OK tok=3257 fin=stop
+[B] rf02864 normal                 -> normal                 rc=OK flags=OK tok=3998 fin=stop
+[B] rf02246 normal                 -> normal                 rc=OK flags=OK tok=3324 fin=stop
+[B] rf03318 overshooting           -> overshooting           rc=OK flags=OK tok=2708 fin=stop
+[B] rf02728 overshooting           -> overshooting           rc=OK flags=OK tok=3531 fin=stop
+[B] rf00736 overshooting           -> overshooting           rc=OK flags=OK tok=3103 fin=stop
+[B] rf03443 overshooting           -> overshooting           rc=OK flags=OK tok=3142 fin=stop
+[B] rf02884 sector_mapping_error   -> sector_mapping_error   rc=OK flags=OK tok=3970 fin=stop
+[B] rf01905 sector_mapping_error   -> sector_mapping_error   rc=OK flags=OK tok=2958 fin=stop
+[B] rf03227 sector_mapping_error   -> sector_mapping_error   rc=OK flags=OK tok=3126 fin=stop
+[B] rf03709 sector_mapping_error   -> sector_mapping_error   rc=OK flags=OK tok=2575 fin=stop
+[B] rf01114 weak_5g_footprint      -> weak_5g_footprint      rc=OK flags=OK tok=4123 fin=stop
+[B] rf01480 weak_5g_footprint      -> weak_5g_footprint      rc=OK flags=OK tok=3878 fin=stop
+[B] rf04387 weak_5g_footprint      -> weak_5g_footprint      rc=OK flags=OK tok=3604 fin=stop
+[B] rf02198 weak_5g_footprint      -> weak_5g_footprint      rc=OK flags=OK tok=2896 fin=stop
+== arm B: 48 scen x 1 | valid 42/48 | root_cause 42/48 (88%) | flags 42/48 | both 42/48 (88%) | scenarios with >=1 correct sample 42/48 (88%)
+== arm B: 2465s | 170983 out tok | 3562 tok/answer | 69 tok/s | est 5000 scen x 1: 71.3 h
+done

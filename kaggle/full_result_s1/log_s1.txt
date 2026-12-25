@@ -1,0 +1,29 @@
+[ 0.00h] == shard s1 jobs [['train', 0, 2250]] prompt d06c47c7f768
+[ 0.00h] name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+[ 0.08h] gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-api<=1.42.1,>=1.39, but you have opentelemetry-api 1.46.2 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-sdk<=1.42.1,>=1.39, but you have opentelemetry-sdk 1.46.2 which is incompatible.
+[ 0.08h] torch                                    2.14.0
+transformers                             5.20.2
+vllm                                     0.35.0
+xgrammar                                 0.2.9
+[ 0.09h] 2250 scenarios
+[ 0.32h] model loaded
+[ 1.17h] saved /kaggle/working/topk_s1_000.npz (382 samples, 221945 positions)
+[ 1.17h] pass1 400/2250 | failed so far 18 | 233710 tok, 76 tok/s
+[ 2.02h] saved /kaggle/working/topk_s1_001.npz (391 samples, 226849 positions)
+[ 2.02h] pass1 800/2250 | failed so far 27 | 466184 tok, 76 tok/s
+[ 2.86h] saved /kaggle/working/topk_s1_002.npz (387 samples, 221435 positions)
+[ 2.86h] pass1 1200/2250 | failed so far 40 | 695500 tok, 76 tok/s
+[ 3.71h] saved /kaggle/working/topk_s1_003.npz (387 samples, 217240 positions)
+[ 3.71h] pass1 1600/2250 | failed so far 53 | 923799 tok, 76 tok/s
+[ 4.55h] saved /kaggle/working/topk_s1_004.npz (392 samples, 223980 positions)
+[ 4.55h] pass1 2000/2250 | failed so far 61 | 1153989 tok, 76 tok/s
+[ 5.08h] saved /kaggle/working/topk_s1_005.npz (243 samples, 140923 positions)
+[ 5.08h] pass1 2250/2250 | failed so far 68 | 1299030 tok, 76 tok/s
+[ 5.08h] resample round 1: 68 scenarios x 4
+[ 5.56h] saved /kaggle/working/topk_s1_006.npz (68 samples, 39190 positions)
+[ 5.56h] after round 1: 0 unresolved
+[ 5.56h] done | unresolved 0 | 1463682 tok | 5.23 h generating

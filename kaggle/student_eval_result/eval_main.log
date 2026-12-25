@@ -1,0 +1,11 @@
+[ 0.00h] name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+[ 0.07h] gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-api<=1.42.1,>=1.39, but you have opentelemetry-api 1.46.2 which is incompatible.
+google-adk 2.7.1 requires opentelemetry-sdk<=1.42.1,>=1.39, but you have opentelemetry-sdk 1.46.2 which is incompatible.
+[ 0.07h] peft                                     0.22.0
+torch                                    2.14.0
+transformers                             5.20.2
+vllm                                     0.35.0
+[ 1.06h] exit codes {'base_playbook': 0, 'kd': 0, 'base': 0, 'sft': 0}

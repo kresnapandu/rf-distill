@@ -1,0 +1,4 @@
+[ 0.01h] merged /kaggle/input/notebooks/kresnapandu/rf-distill-student-train/kd_adapter -> /tmp/merged_kd
+[ 0.03h] loaded, prompt tokens ~494
+[ 0.11h] greedy: valid 500/500 rc 99.0% flags 100.0% both 99.0% | 309s 908 tok/s
+[ 0.20h] sampled: valid 500/500 rc 98.4% flags 100.0% both 98.4% | 327s 862 tok/s

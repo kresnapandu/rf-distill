@@ -1,0 +1,15 @@
+[ 0.00h] run train workers [['sft', 0, True], ['kd', 1, True]]
+[ 0.00h] name, memory.total [MiB]
+Tesla T4, 15360 MiB
+Tesla T4, 15360 MiB
+[ 0.01h] litellm 1.109.1 requires huggingface-hub<2.0,>=0.34.0, but you have huggingface-hub 2.8.0 which is incompatible.
+datasets 4.8.5 requires huggingface-hub<2.0,>=0.25.0, but you have huggingface-hub 2.8.0 which is incompatible.
+gradio 6.30.0 requires pillow<13.0,>=8.0, but you have pillow 13.0.0 which is incompatible.
+[ 0.01h] fla-core                              0.6.2
+flash-linear-attention                0.6.2
+peft                                  0.22.0
+torch                                 2.11.0+cu130
+transformers                          5.27.1
+triton                                3.6.0
+[ 0.01h] student downloaded
+[ 4.33h] workers exit codes [0, 0]

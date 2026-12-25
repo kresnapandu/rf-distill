@@ -1,0 +1,3 @@
+[ 0.19h] loaded, prompt tokens ~494
+[ 0.49h] greedy: valid 0/500 rc 0.0% flags 0.0% both 0.0% | 1069s 935 tok/s
+[ 0.78h] sampled: valid 63/500 rc 1.6% flags 0.2% both 0.0% | 1074s 855 tok/s

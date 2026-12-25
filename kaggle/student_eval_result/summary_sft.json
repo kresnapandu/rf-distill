@@ -1,0 +1,23 @@
+{
+  "variant": "sft",
+  "greedy": {
+    "n": 500,
+    "valid": 500,
+    "root_cause": 496,
+    "flags": 477,
+    "both": 473,
+    "out_tok": 274827,
+    "seconds": 302.6,
+    "tok_per_s": 908.1
+  },
+  "sampled": {
+    "n": 500,
+    "valid": 500,
+    "root_cause": 491,
+    "flags": 477,
+    "both": 468,
+    "out_tok": 276032,
+    "seconds": 318.9,
+    "tok_per_s": 865.5
+  }
+}

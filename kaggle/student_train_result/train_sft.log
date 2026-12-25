@@ -1,0 +1,64 @@
+[ 0.03h] mode sft alpha 0.0 fla True | 15 npz | train 4348 val 150 | prompt len ~492 | ans median 559
+[ 0.05h] lora targets ['down_proj', 'gate_proj', 'in_proj_a', 'in_proj_b', 'in_proj_qkv', 'in_proj_z', 'k_proj', 'o_proj', 'out_proj', 'q_proj', 'up_proj', 'v_proj']
+[ 0.05h] trainable 67.3M
+[ 0.21h] step 10/544 ce 0.9252 kl 0.7090 gnorm 1.36 lr 1.37e-04 scale 8192 | 309 tok/s | eta 8.52 h | mem 8.1 GiB
+[ 0.28h] step 20/544 ce 0.4891 kl 0.3309 gnorm 0.76 lr 1.99e-04 scale 8192 | 418 tok/s | eta 6.18 h | mem 8.7 GiB
+[ 0.36h] step 30/544 ce 0.3910 kl 0.2523 gnorm 0.60 lr 1.99e-04 scale 8192 | 473 tok/s | eta 5.31 h | mem 8.7 GiB
+[ 0.43h] step 40/544 ce 0.3596 kl 0.2300 gnorm 0.53 lr 1.97e-04 scale 8192 | 508 tok/s | eta 4.84 h | mem 8.7 GiB
+[ 0.51h] step 50/544 ce 0.3239 kl 0.2128 gnorm 0.53 lr 1.96e-04 scale 8192 | 531 tok/s | eta 4.53 h | mem 8.7 GiB
+[ 0.58h] step 60/544 ce 0.3151 kl 0.2019 gnorm 0.46 lr 1.94e-04 scale 8192 | 548 tok/s | eta 4.30 h | mem 8.7 GiB
+[ 0.66h] step 70/544 ce 0.2999 kl 0.1979 gnorm 0.46 lr 1.92e-04 scale 8192 | 561 tok/s | eta 4.11 h | mem 8.7 GiB
+[ 0.73h] step 80/544 ce 0.3007 kl 0.1920 gnorm 0.46 lr 1.90e-04 scale 8192 | 571 tok/s | eta 3.95 h | mem 8.7 GiB
+[ 0.80h] step 90/544 ce 0.2979 kl 0.1920 gnorm 0.47 lr 1.87e-04 scale 8192 | 579 tok/s | eta 3.81 h | mem 8.7 GiB
+[ 0.88h] step 100/544 ce 0.2958 kl 0.1888 gnorm 0.46 lr 1.84e-04 scale 8192 | 585 tok/s | eta 3.68 h | mem 8.7 GiB
+[ 0.91h] VAL step 100 ce 0.2952 kl 0.1915
+[ 0.98h] step 110/544 ce 0.2855 kl 0.1897 gnorm 0.43 lr 1.80e-04 scale 8192 | 571 tok/s | eta 3.69 h | mem 8.7 GiB
+[ 1.06h] step 120/544 ce 0.2861 kl 0.1799 gnorm 0.46 lr 1.77e-04 scale 8192 | 577 tok/s | eta 3.57 h | mem 8.7 GiB
+[ 1.13h] step 130/544 ce 0.2736 kl 0.1817 gnorm 0.43 lr 1.73e-04 scale 8192 | 582 tok/s | eta 3.46 h | mem 8.7 GiB
+[ 1.21h] step 140/544 ce 0.2810 kl 0.1805 gnorm 0.45 lr 1.69e-04 scale 8192 | 586 tok/s | eta 3.35 h | mem 8.7 GiB
+[ 1.28h] step 150/544 ce 0.2747 kl 0.1754 gnorm 0.43 lr 1.65e-04 scale 8192 | 590 tok/s | eta 3.25 h | mem 8.7 GiB
+[ 1.36h] step 160/544 ce 0.2570 kl 0.1698 gnorm 0.36 lr 1.60e-04 scale 8192 | 593 tok/s | eta 3.15 h | mem 9.1 GiB
+[ 1.43h] step 170/544 ce 0.2661 kl 0.1727 gnorm 0.43 lr 1.56e-04 scale 8192 | 596 tok/s | eta 3.05 h | mem 9.1 GiB
+[ 1.51h] step 180/544 ce 0.2562 kl 0.1640 gnorm 0.40 lr 1.51e-04 scale 8192 | 599 tok/s | eta 2.95 h | mem 9.1 GiB
+[ 1.58h] step 190/544 ce 0.2569 kl 0.1726 gnorm 0.41 lr 1.46e-04 scale 8192 | 602 tok/s | eta 2.86 h | mem 9.1 GiB
+[ 1.66h] step 200/544 ce 0.2629 kl 0.1676 gnorm 0.38 lr 1.40e-04 scale 8192 | 604 tok/s | eta 2.77 h | mem 9.7 GiB
+[ 1.68h] VAL step 200 ce 0.2608 kl 0.1713
+[ 1.75h] step 210/544 ce 0.2590 kl 0.1671 gnorm 0.39 lr 1.35e-04 scale 8192 | 598 tok/s | eta 2.71 h | mem 9.7 GiB
+[ 1.83h] step 220/544 ce 0.2514 kl 0.1636 gnorm 0.36 lr 1.30e-04 scale 8192 | 600 tok/s | eta 2.62 h | mem 9.7 GiB
+[ 1.90h] step 230/544 ce 0.2482 kl 0.1615 gnorm 0.40 lr 1.24e-04 scale 8192 | 603 tok/s | eta 2.53 h | mem 9.7 GiB
+[ 1.98h] step 240/544 ce 0.2540 kl 0.1667 gnorm 0.38 lr 1.18e-04 scale 8192 | 604 tok/s | eta 2.45 h | mem 9.7 GiB
+[ 2.05h] step 250/544 ce 0.2474 kl 0.1604 gnorm 0.41 lr 1.13e-04 scale 8192 | 606 tok/s | eta 2.36 h | mem 9.7 GiB
+[ 2.13h] step 260/544 ce 0.2413 kl 0.1627 gnorm 0.43 lr 1.07e-04 scale 8192 | 608 tok/s | eta 2.27 h | mem 9.7 GiB
+[ 2.20h] step 270/544 ce 0.2470 kl 0.1589 gnorm 0.35 lr 1.01e-04 scale 8192 | 609 tok/s | eta 2.19 h | mem 9.7 GiB
+[ 2.28h] step 280/544 ce 0.2112 kl 0.1703 gnorm 0.43 lr 9.54e-05 scale 8192 | 610 tok/s | eta 2.10 h | mem 9.7 GiB
+[ 2.35h] step 290/544 ce 0.1964 kl 0.1830 gnorm 0.39 lr 8.96e-05 scale 8192 | 612 tok/s | eta 2.02 h | mem 9.7 GiB
+[ 2.43h] step 300/544 ce 0.1892 kl 0.1725 gnorm 0.36 lr 8.39e-05 scale 8192 | 613 tok/s | eta 1.93 h | mem 9.7 GiB
+[ 2.45h] VAL step 300 ce 0.2422 kl 0.1895
+[ 2.52h] step 310/544 ce 0.1932 kl 0.1760 gnorm 0.39 lr 7.82e-05 scale 8192 | 609 tok/s | eta 1.87 h | mem 9.7 GiB
+[ 2.60h] step 320/544 ce 0.1909 kl 0.1719 gnorm 0.33 lr 7.26e-05 scale 8192 | 610 tok/s | eta 1.78 h | mem 9.7 GiB
+[ 2.67h] step 330/544 ce 0.1888 kl 0.1722 gnorm 0.38 lr 6.71e-05 scale 8192 | 611 tok/s | eta 1.70 h | mem 9.7 GiB
+[ 2.75h] step 340/544 ce 0.1911 kl 0.1684 gnorm 0.39 lr 6.17e-05 scale 8192 | 612 tok/s | eta 1.62 h | mem 9.7 GiB
+[ 2.82h] step 350/544 ce 0.1802 kl 0.1742 gnorm 0.37 lr 5.65e-05 scale 8192 | 613 tok/s | eta 1.54 h | mem 9.7 GiB
+[ 2.89h] step 360/544 ce 0.1862 kl 0.1711 gnorm 0.39 lr 5.13e-05 scale 8192 | 614 tok/s | eta 1.45 h | mem 9.7 GiB
+[ 2.97h] step 370/544 ce 0.1858 kl 0.1709 gnorm 0.39 lr 4.64e-05 scale 8192 | 615 tok/s | eta 1.37 h | mem 9.7 GiB
+[ 3.04h] step 380/544 ce 0.1878 kl 0.1723 gnorm 0.37 lr 4.16e-05 scale 8192 | 616 tok/s | eta 1.29 h | mem 9.7 GiB
+[ 3.12h] step 390/544 ce 0.1840 kl 0.1739 gnorm 0.42 lr 3.70e-05 scale 8192 | 617 tok/s | eta 1.21 h | mem 9.7 GiB
+[ 3.19h] step 400/544 ce 0.1767 kl 0.1694 gnorm 0.34 lr 3.26e-05 scale 8192 | 618 tok/s | eta 1.13 h | mem 9.7 GiB
+[ 3.21h] VAL step 400 ce 0.2288 kl 0.1882
+[ 3.29h] step 410/544 ce 0.1823 kl 0.1788 gnorm 0.40 lr 2.85e-05 scale 8192 | 614 tok/s | eta 1.06 h | mem 9.7 GiB
+[ 3.36h] step 420/544 ce 0.1783 kl 0.1708 gnorm 0.39 lr 2.46e-05 scale 8192 | 615 tok/s | eta 0.98 h | mem 9.7 GiB
+[ 3.44h] step 430/544 ce 0.1719 kl 0.1605 gnorm 0.36 lr 2.09e-05 scale 8192 | 616 tok/s | eta 0.90 h | mem 9.7 GiB
+[ 3.51h] step 440/544 ce 0.1713 kl 0.1655 gnorm 0.38 lr 1.75e-05 scale 8192 | 617 tok/s | eta 0.82 h | mem 9.7 GiB
+[ 3.59h] step 450/544 ce 0.1805 kl 0.1753 gnorm 0.43 lr 1.44e-05 scale 8192 | 617 tok/s | eta 0.74 h | mem 9.7 GiB
+[ 3.66h] step 460/544 ce 0.1749 kl 0.1716 gnorm 0.39 lr 1.15e-05 scale 8192 | 618 tok/s | eta 0.66 h | mem 9.7 GiB
+[ 3.74h] step 470/544 ce 0.1752 kl 0.1711 gnorm 0.38 lr 8.99e-06 scale 8192 | 619 tok/s | eta 0.58 h | mem 9.7 GiB
+[ 3.81h] step 480/544 ce 0.1705 kl 0.1672 gnorm 0.36 lr 6.75e-06 scale 8192 | 619 tok/s | eta 0.50 h | mem 9.7 GiB
+[ 3.89h] step 490/544 ce 0.1746 kl 0.1736 gnorm 0.37 lr 4.82e-06 scale 8192 | 620 tok/s | eta 0.42 h | mem 9.7 GiB
+[ 3.96h] step 500/544 ce 0.1763 kl 0.1766 gnorm 0.37 lr 3.21e-06 scale 8192 | 621 tok/s | eta 0.34 h | mem 9.7 GiB
+[ 3.98h] VAL step 500 ce 0.2207 kl 0.1871
+[ 4.06h] step 510/544 ce 0.1725 kl 0.1712 gnorm 0.39 lr 1.92e-06 scale 8192 | 618 tok/s | eta 0.27 h | mem 9.7 GiB
+[ 4.13h] step 520/544 ce 0.1685 kl 0.1675 gnorm 0.37 lr 9.59e-07 scale 8192 | 618 tok/s | eta 0.19 h | mem 9.7 GiB
+[ 4.21h] step 530/544 ce 0.1682 kl 0.1696 gnorm 0.38 lr 3.27e-07 scale 8192 | 619 tok/s | eta 0.11 h | mem 9.7 GiB
+[ 4.28h] step 540/544 ce 0.1707 kl 0.1693 gnorm 0.40 lr 2.67e-08 scale 8192 | 619 tok/s | eta 0.03 h | mem 9.7 GiB
+[ 4.31h] saved sft_adapter
+[ 4.31h] DONE steps 543 | 4.26 h

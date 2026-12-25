@@ -1,0 +1,4 @@
+[ 0.01h] merged /kaggle/input/notebooks/kresnapandu/rf-distill-student-train/sft_adapter -> /tmp/merged_sft
+[ 0.02h] loaded, prompt tokens ~494
+[ 0.11h] greedy: valid 500/500 rc 99.2% flags 95.4% both 94.6% | 303s 908 tok/s
+[ 0.20h] sampled: valid 500/500 rc 98.2% flags 95.4% both 93.6% | 319s 865 tok/s

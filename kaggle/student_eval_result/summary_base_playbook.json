@@ -1,0 +1,23 @@
+{
+  "variant": "base_playbook",
+  "greedy": {
+    "n": 500,
+    "valid": 494,
+    "root_cause": 122,
+    "flags": 409,
+    "both": 102,
+    "out_tok": 253912,
+    "seconds": 470.5,
+    "tok_per_s": 539.6
+  },
+  "sampled": {
+    "n": 500,
+    "valid": 491,
+    "root_cause": 146,
+    "flags": 398,
+    "both": 120,
+    "out_tok": 279443,
+    "seconds": 520.3,
+    "tok_per_s": 537.0
+  }
+}

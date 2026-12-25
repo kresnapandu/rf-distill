@@ -1,0 +1,23 @@
+# Internal domain notes derived from operator data: never publish
+RF_DOMAIN_KNOWLEDGE.md
+sources/
+
+.venv/
+.env
+__pycache__/
+*.pyc
+
+# Large / generated artifacts (adapters and teacher logits go to Hugging Face)
+*.npz
+*.kaggle-partial
+kaggle/kd_ds/
+kaggle/scenarios_ds/
+kaggle/student_train_result/*_adapter/
+kaggle/student_smoke_result/
+# Generated kernel folders (rebuilt by kaggle/build_*.py)
+kaggle/teacher_pilot/
+kaggle/teacher_full_s1/
+kaggle/teacher_full_s2/
+kaggle/student_smoke/
+kaggle/student_train/
+kaggle/student_eval/

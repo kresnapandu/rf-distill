@@ -21,3 +21,5 @@ kaggle/teacher_full_s2/
 kaggle/student_smoke/
 kaggle/student_train/
 kaggle/student_eval/
+kaggle/inference_bench/
+kaggle/inference_bench_result/models/

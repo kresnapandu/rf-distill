@@ -1,0 +1,46 @@
+{
+  "variant": "fp16",
+  "disk_gb": 4.45,
+  "server_start_s": 75,
+  "gpu_mem": "12057 MiB",
+  "accuracy": {
+    "n": 500,
+    "valid": 500,
+    "root_cause": 0.99,
+    "flags": 1.0,
+    "both": 0.99,
+    "wall_s": 406.9
+  },
+  "latency": {
+    "1": {
+      "req_per_s": 0.06,
+      "out_tok_per_s": 34.4,
+      "ttft_p50": 0.187,
+      "ttft_p95": 0.206,
+      "tpot_ms_p50": 28.71,
+      "e2e_p50": 16.023,
+      "e2e_p95": 20.044,
+      "mean_out_tok": 571
+    },
+    "8": {
+      "req_per_s": 0.55,
+      "out_tok_per_s": 320.1,
+      "ttft_p50": 0.188,
+      "ttft_p95": 0.821,
+      "tpot_ms_p50": 24.15,
+      "e2e_p50": 14.504,
+      "e2e_p95": 18.669,
+      "mean_out_tok": 584
+    },
+    "32": {
+      "req_per_s": 1.13,
+      "out_tok_per_s": 656.8,
+      "ttft_p50": 0.257,
+      "ttft_p95": 4.144,
+      "tpot_ms_p50": 44.57,
+      "e2e_p50": 26.138,
+      "e2e_p95": 33.768,
+      "mean_out_tok": 580
+    }
+  }
+}

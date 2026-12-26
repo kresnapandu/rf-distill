@@ -13,6 +13,8 @@ Teacher: Qwen3.8-27B (AWQ INT4, `cyankiwi/Qwen3.8-27B-AWQ-INT4`), prompted with 
 | 3 | Rejection sampling vs labels + teacher top-k logprobs on kept answers | Kaggle T4 | done |
 | 4 | Student training: LoRA r64 (fp16 base), loss = α·KL(teacher top-k ‖ student) + (1−α)·CE | Kaggle T4 | done |
 | 5 | Eval: student base vs SFT-only vs KD vs teacher; publish | Kaggle / HF | done |
+| 6 | Inference: merge KD adapter, quantize (W8A8, W4A16), benchmark accuracy and latency with `vllm serve` | Kaggle T4 | done |
+| 7 | Application: MCP server exposing the model as tools, with rule cross-check | `serving/` | done |
 
 `claude_reference/` (Claude API) is **inactive**: kept only as a frontier reference (12-scenario pilot scored 12/12). It is not part of the pipeline and refuses to run without `--approved`, which is passed only after the owner approves that specific paid run. `teacher/prompt.py` (playbook + JSON schema) is shared with the open-source teacher.
 
@@ -106,3 +108,82 @@ Observations:
 - The student needs no playbook in its prompt, and a single T4 serves ~900 output tok/s vs ~76 for the teacher on two T4s.
 
 Raw predictions: `kaggle/student_eval_result/pred_{variant}_{greedy|sampled}.jsonl`; summaries: `summary_{variant}.json`.
+
+## Step 6: inference (quantization and serving benchmark)
+
+Kernel `kaggle/inference_bench_template.py` (built by `build_inference_bench.py`): merge the KD adapter into fp16 weights, then quantize with llm-compressor (GPTQ; vision tower and `lm_head` kept fp16). Calibration = 256 **train** prompts answered by the merged model itself (test scenarios never used). Every variant is served with `vllm serve` (OpenAI API, JSON-schema structured output, greedy) on one T4, one variant at a time; the client streams, so TTFT and per-token time are measured at the API.
+
+Stack: vLLM 0.36.0, llm-compressor 0.15.0, compressed-tensors 0.20.1, transformers 5.20.2, torch 2.14.0.
+
+| Variant | Disk | both (500 test) | c=1 e2e p50 | c=1 TPOT | c=1 tok/s | c=8 tok/s | c=32 tok/s | c=32 e2e p95 |
+|---|---|---|---|---|---|---|---|---|
+| fp16 (merged) | 4.45 GB | 99.0% | 16.0 s | 28.7 ms | 34 | 320 | 657 | 33.8 s |
+| W8A8 INT8 (SmoothQuant + GPTQ) | 3.08 GB | 99.6% | 9.5 s | 15.9 ms | 62 | 374 | 799 | 27.7 s |
+| **W4A16 (GPTQ, g128)** | **2.41 GB** | 99.0% | **6.4 s** | **10.5 ms** | **93** | **497** | **836** | 28.1 s |
+
+c = concurrent requests (c=1: 32 requests, c=8 and 32: 96 requests). Mean answer ≈ 580 tokens. TTFT p50 is 0.13–0.26 s for every variant (prompt ≈ 500 tokens). Disk includes the vision tower (kept fp16), which the text task never uses.
+
+Observations:
+
+- Quantization costs no accuracy here. Errors: fp16 5, W8A8 2, W4A16 5 of 500; root cause is identical to fp16 on 495 (W8A8) and 492 (W4A16) cases. The differences are boundary cases of a threshold rule and are within noise; W8A8 is not "better" than fp16.
+- At low concurrency decoding is memory-bound, so fewer bytes per weight means faster tokens: W4A16 answers one request in 6.4 s vs 16.0 s for fp16 (2.5×).
+- The gap narrows under load (836 vs 657 tok/s at c=32, 1.3×) as the GPU becomes compute-bound; at c=32 TTFT p95 rises to 3–4 s because requests queue for prefill.
+- GPU memory reads ~12 GB for every variant because vLLM pre-allocates 85% of the T4 for KV cache; the weight savings go to KV cache (more concurrent sequences), not to a smaller footprint.
+- Choice for serving: W4A16 (smallest, fastest at every concurrency tested, same accuracy). Single-user latency of ~6 s per diagnosis is dominated by the ~580-token explanation; a shorter output format would cut it proportionally.
+
+Raw: `kaggle/inference_bench_result/bench_{variant}.json`, `pred_{variant}.jsonl`, `server_{variant}.log`.
+
+## Step 7: MCP server (`serving/`)
+
+The KD student is exposed to agents through an [MCP](https://modelcontextprotocol.io) server. The model runs behind any OpenAI-compatible endpoint; the MCP server adds input validation, JSON-schema validation with one retry, and a cross-check against the rule engine.
+
+| Tool | What it does | Calls the model |
+|---|---|---|
+| `check_snapshot` | Missing or mistyped fields (blocking) and data-quality issues (non-blocking) | no |
+| `diagnose_sector` | Full JSON diagnosis + latency + cross-check (`agree` or `REVIEW`) | yes |
+| `diagnose_sectors` | Up to 200 sectors concurrently; counts per root cause, ids needing review | yes |
+| `explain_root_cause` | Playbook rule (check order, thresholds) and standard actions for a class | no |
+| `backend_status` | Is the model endpoint reachable, which models it serves | no |
+
+Resources: `rf://playbook`, `rf://schema`, `rf://example-snapshot`. Prompt: `triage_sectors`.
+
+The cross-check is a guardrail, not a second opinion of equal weight: on this synthetic task the rules define the label, so any disagreement is a model error. On real OSS data the rules cover only the 12 textbook patterns, so `REVIEW` means "a human should look", not "the model is wrong".
+
+### 1. Serve the model
+
+GPU with vLLM, LoRA adapter applied on the fly (no merged weights needed):
+
+```bash
+pip install vllm
+vllm serve Qwen/Qwen3.5-2B --served-model-name rf-distill --enable-lora \
+  --lora-modules rf-distill=crashna/rf-distill-qwen3.5-2b-kd --max-lora-rank 64 \
+  --max-model-len 4096 --limit-mm-per-prompt '{"image": 0, "video": 0}' --port 8000
+```
+
+With `--lora-modules`, requests must name the adapter, so keep `RF_DISTILL_MODEL=rf-distill` (the default).
+
+No GPU: `python serving/mock_backend.py --port 8000` answers with the rule engine in the model's format. It is not the model; it exists to test the MCP plumbing.
+
+### 2. Run the MCP server
+
+```bash
+pip install -r serving/requirements.txt
+python serving/server.py                      # stdio
+python serving/server.py --http --port 8765   # streamable HTTP at /mcp
+```
+
+Environment: `RF_DISTILL_BASE_URL` (default `http://127.0.0.1:8000/v1`), `RF_DISTILL_MODEL` (default `rf-distill`), `RF_DISTILL_API_KEY`, `RF_DISTILL_TIMEOUT_S` (default 120).
+
+Add it to Claude Code:
+
+```bash
+claude mcp add rf-distill --env RF_DISTILL_BASE_URL=http://127.0.0.1:8000/v1 -- python serving/server.py
+```
+
+### 3. Tests
+
+```bash
+python -m pytest -q
+```
+
+11 tests against the mock backend: tool/resource listing, agreement with labels, rule engine = labels on all 500 test scenarios, `REVIEW` on wrong answers, blocking vs non-blocking input errors, invalid-JSON retry, unreachable backend, and an end-to-end run with real processes (HTTP mock backend + MCP server over stdio).

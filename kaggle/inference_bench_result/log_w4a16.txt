@@ -1,0 +1,5 @@
+[ 0.02h] server up in 75s, GPU mem 12067 MiB
+[ 0.12h] accuracy valid 500/500 rc 99.0% both 99.0% (329s)
+[ 0.17h] conc 1: {'req_per_s': 0.16, 'out_tok_per_s': 93.1, 'ttft_p50': 0.159, 'ttft_p95': 0.179, 'tpot_ms_p50': 10.48, 'e2e_p50': 6.443, 'e2e_p95': 7.888, 'mean_out_tok': 587}
+[ 0.20h] conc 8: {'req_per_s': 0.84, 'out_tok_per_s': 496.5, 'ttft_p50': 0.176, 'ttft_p95': 0.834, 'tpot_ms_p50': 15.38, 'e2e_p50': 9.117, 'e2e_p95': 11.728, 'mean_out_tok': 591}
+[ 0.22h] conc 32: {'req_per_s': 1.44, 'out_tok_per_s': 835.9, 'ttft_p50': 0.247, 'ttft_p95': 4.197, 'tpot_ms_p50': 35.25, 'e2e_p50': 20.758, 'e2e_p95': 28.081, 'mean_out_tok': 582}

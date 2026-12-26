@@ -1,0 +1,7 @@
+mcp>=2.4,<3
+httpx>=0.28
+jsonschema>=4.20
+uvicorn>=0.30
+starlette>=0.40
+pytest>=8
+pytest-asyncio>=1.0

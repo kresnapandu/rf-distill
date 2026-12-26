@@ -15,6 +15,7 @@ Teacher: Qwen3.8-27B (AWQ INT4, `cyankiwi/Qwen3.8-27B-AWQ-INT4`), prompted with 
 | 5 | Eval: student base vs SFT-only vs KD vs teacher; publish | Kaggle / HF | done |
 | 6 | Inference: merge KD adapter, quantize (W8A8, W4A16), benchmark accuracy and latency with `vllm serve` | Kaggle T4 | done |
 | 7 | Application: MCP server exposing the model as tools, with rule cross-check | `serving/` | done |
+| 8 | LLMOps: eval harness + release gate, output guardrails, OpenTelemetry tracing, monitoring report, CI | `ops/`, `.github/` | done |
 
 `claude_reference/` (Claude API) is **inactive**: kept only as a frontier reference (12-scenario pilot scored 12/12). It is not part of the pipeline and refuses to run without `--approved`, which is passed only after the owner approves that specific paid run. `teacher/prompt.py` (playbook + JSON schema) is shared with the open-source teacher.
 
@@ -186,4 +187,39 @@ claude mcp add rf-distill --env RF_DISTILL_BASE_URL=http://127.0.0.1:8000/v1 -- 
 python -m pytest -q
 ```
 
-11 tests against the mock backend: tool/resource listing, agreement with labels, rule engine = labels on all 500 test scenarios, `REVIEW` on wrong answers, blocking vs non-blocking input errors, invalid-JSON retry, unreachable backend, and an end-to-end run with real processes (HTTP mock backend + MCP server over stdio).
+19 tests (`serving/tests/`), no GPU needed. MCP server (11), against the mock backend: tool/resource listing, agreement with labels, rule engine = labels on all 500 test scenarios, `REVIEW` on wrong answers, blocking vs non-blocking input errors, invalid-JSON retry, unreachable backend, and an end-to-end run with real processes (HTTP mock backend + MCP server over stdio). LLMOps (8): see Step 8.
+
+## Step 8: LLMOps (`ops/`)
+
+| Piece | File | What it does |
+|---|---|---|
+| Eval harness | `ops/eval.py` | Scores a prediction file, or runs the 500 test scenarios through a live endpoint with the MCP server's own client. Per-class precision/recall, confusions, guardrail rates, confidence distribution, latency |
+| Release gate | `ops/eval_gate.json`, `ops/baseline.json` | Floors (valid JSON 100%, both ≥ 98%, root_cause ≥ 98%, every class recall ≥ 85%, ungrounded answers ≤ 2%, self-talk ≤ 10%) plus regression vs the served W4A16 baseline (both may drop ≤ 1 pt). Exit 1 on failure |
+| Guardrails | `serving/guards.py` | Run on every answer in the MCP server (`guards.status` pass/warn) and in eval. **Numeric grounding**: every number in `evidence` must be a snapshot value, a playbook threshold, or a quantity the playbook derives (k, TA/ISD, 2.5×ISD, RSRP − planned, ratios to peer). **Self-talk**: scratch-pad text ("Wait, let me re-read…") leaking into evidence |
+| Tracing | `serving/telemetry.py` | OpenTelemetry spans: `rf.diagnose` (root cause, cross-check, guard status) with a child `chat <model>` span using GenAI semantic conventions (model, token usage, temperature, attempt, `invalid_json` event). Export to any OTLP backend (`OTEL_EXPORTER_OTLP_ENDPOINT`: Langfuse, Phoenix, Jaeger, Tempo) or to a JSONL file (`RF_DISTILL_TRACE_FILE`) |
+| Monitoring | `ops/trace_report.py` | From the span log, without labels: error rate by stage, REVIEW rate, guard-warning rate, retry rate, latency p50/p95, output tokens, and drift of the predicted root-cause mix vs the training label mix (total variation distance). Exit 1 when an alert fires |
+| CI | `.github/workflows/ci.yml` | On every push/PR: all tests, then the eval gate on the served model's committed predictions, summary written to the job page |
+
+CI has no GPU, so it gates the committed predictions of the model that is actually served (W4A16, from the Step 6 kernel); a new model version must ship its `pred_*.jsonl` from Kaggle and pass the same gate. `ops/eval.py --endpoint` runs the identical check against a live server.
+
+```bash
+python ops/eval.py --pred kaggle/inference_bench_result/pred_w4a16.jsonl          # gate, exit 0/1
+python ops/eval.py --endpoint http://127.0.0.1:8000/v1 --out runs/pred.jsonl      # live endpoint
+RF_DISTILL_TRACE_FILE=traces/spans.jsonl python serving/server.py                 # trace to file
+python ops/trace_report.py traces/spans.jsonl --since-hours 24                    # monitoring report
+```
+
+Gate results on the committed predictions:
+
+| Model | both | ungrounded answers | self-talk | Gate |
+|---|---|---|---|---|
+| W4A16 (served, baseline) | 99.0% | 0.0% | 6.6% | PASS |
+| W8A8 | 99.6% | 0.4% | 5.2% | PASS |
+| fp16 | 99.0% | 0.2% | 6.4% | PASS |
+| SFT (α=0, Step 5) | 94.6% | — | — | **FAIL** (both, regression) |
+
+Observations:
+
+- The grounding guard found a real arithmetic slip the accuracy metric cannot see: fp16 on `rf01058` wrote "2.5 × 1619 m (3547.5 m)" (correct: 4047.5 m) and still reached the right root cause. W4A16 has no such case on the test set. On synthetic perturbations (a quoted KPI inflated by 10–40%) the guard catches about 70%; misses land near another legitimate value.
+- About 6% of answers leak self-correction text into `evidence`, inherited from the teacher. Not an accuracy problem, but visible to an engineer reading the report; the gate caps it so it cannot grow unnoticed.
+- `confidence` is "high" on all 500 answers, including the 5 wrong ones, so it carries no signal. Use the cross-check and guardrails as the review trigger, not the model's confidence.

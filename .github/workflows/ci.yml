@@ -1,0 +1,29 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test-and-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: serving/requirements.txt
+      - run: pip install -r serving/requirements.txt
+      - name: Unit and integration tests (mock backend, no GPU)
+        run: python -m pytest -q
+      - name: Eval gate on the served model's predictions (W4A16, 500 test scenarios)
+        run: >
+          python ops/eval.py --pred kaggle/inference_bench_result/pred_w4a16.jsonl
+          --report eval_report.json --summary "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: eval-report
+          path: eval_report.json

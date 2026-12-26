@@ -15,6 +15,9 @@ import time
 
 import httpx
 import jsonschema
+from opentelemetry.trace import Status, StatusCode
+
+import telemetry
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 for sub in ("generator", "teacher", "student"):
@@ -136,23 +139,38 @@ class ModelClient:
         """Call the model; parse and schema-validate its JSON. Retries once on an invalid answer."""
         last = None
         for attempt in range(retries + 1):
-            t0 = time.perf_counter()
-            try:
-                r = await self.http.post(f"{self.base_url}/chat/completions",
-                                         json=self.request_body(snapshot, 0.0 if attempt == 0 else 0.7))
-            except httpx.HTTPError as e:
-                raise ModelError(f"model endpoint {self.base_url} unreachable: {type(e).__name__}: {e}") from e
-            if r.status_code != 200:
-                raise ModelError(f"model endpoint returned HTTP {r.status_code}: {r.text[:300]}")
-            body = r.json()
-            text = body["choices"][0]["message"]["content"] or ""
-            try:
-                ans = json.loads(text)
-                jsonschema.validate(ans, SCHEMA)
-            except (json.JSONDecodeError, jsonschema.ValidationError) as e:
-                last = f"{type(e).__name__}: {str(e)[:200]}"
-                continue
-            usage = body.get("usage") or {}
-            return ans, {"model": body.get("model", self.model), "latency_s": round(time.perf_counter() - t0, 3),
-                         "completion_tokens": usage.get("completion_tokens"), "attempts": attempt + 1}
+            temperature = 0.0 if attempt == 0 else 0.7
+            with telemetry.tracer().start_as_current_span(f"chat {self.model}") as span:
+                span.set_attributes({"gen_ai.operation.name": "chat", "gen_ai.provider.name": "openai-compatible",
+                                     "gen_ai.request.model": self.model, "gen_ai.request.temperature": temperature,
+                                     "gen_ai.request.max_tokens": 2000, "server.address": self.base_url,
+                                     "rf.attempt": attempt + 1})
+                t0 = time.perf_counter()
+                try:
+                    r = await self.http.post(f"{self.base_url}/chat/completions",
+                                             json=self.request_body(snapshot, temperature))
+                except httpx.HTTPError as e:
+                    span.set_status(Status(StatusCode.ERROR, "unreachable"))
+                    raise ModelError(f"model endpoint {self.base_url} unreachable: {type(e).__name__}: {e}") from e
+                if r.status_code != 200:
+                    span.set_status(Status(StatusCode.ERROR, f"HTTP {r.status_code}"))
+                    raise ModelError(f"model endpoint returned HTTP {r.status_code}: {r.text[:300]}")
+                body = r.json()
+                usage = body.get("usage") or {}
+                span.set_attributes({"gen_ai.response.model": body.get("model", self.model),
+                                     "gen_ai.usage.input_tokens": usage.get("prompt_tokens") or 0,
+                                     "gen_ai.usage.output_tokens": usage.get("completion_tokens") or 0,
+                                     "gen_ai.response.finish_reasons": [body["choices"][0].get("finish_reason") or ""]})
+                text = body["choices"][0]["message"]["content"] or ""
+                try:
+                    ans = json.loads(text)
+                    jsonschema.validate(ans, SCHEMA)
+                except (json.JSONDecodeError, jsonschema.ValidationError) as e:
+                    last = f"{type(e).__name__}: {str(e)[:200]}"
+                    span.add_event("invalid_json", {"error": last})
+                    span.set_status(Status(StatusCode.ERROR, "invalid_json"))
+                    continue
+                return ans, {"model": body.get("model", self.model),
+                             "latency_s": round(time.perf_counter() - t0, 3),
+                             "completion_tokens": usage.get("completion_tokens"), "attempts": attempt + 1}
         raise ModelError(f"model returned invalid JSON after {retries + 1} attempts ({last})")

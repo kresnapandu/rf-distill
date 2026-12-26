@@ -1,0 +1,16 @@
+{
+  "_doc": "Release gate for ops/eval.py. Floors are absolute; regression compares with the baseline report (the W4A16 model chosen for serving).",
+  "baseline": "ops/baseline.json",
+  "floors": {
+    "valid_json": 1.0,
+    "both": 0.98,
+    "root_cause": 0.98,
+    "per_class_recall": 0.85,
+    "ungrounded_answer_rate_max": 0.02,
+    "self_talk_rate_max": 0.10
+  },
+  "regression": {
+    "both_max_drop": 0.01,
+    "self_talk_max_rise": 0.03
+  }
+}

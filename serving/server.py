@@ -14,8 +14,11 @@ from collections import Counter
 from typing import Any
 
 from mcp.server.mcpserver import MCPServer
+from opentelemetry.trace import Status, StatusCode
 
 import core
+import guards
+import telemetry
 
 INSTRUCTIONS = (
     "RF-Distill diagnoses one 4G LTE sector from a busy-hour KPI snapshot and returns a JSON root cause "
@@ -56,6 +59,27 @@ assert set(PLAYBOOK_RULES) == set(core.CLASSES), "playbook and class list are ou
 
 
 async def _diagnose_one(snapshot: dict[str, Any], cross_check: bool) -> dict[str, Any]:
+    telemetry.setup()
+    with telemetry.tracer().start_as_current_span("rf.diagnose") as span:
+        out = await _diagnose_inner(snapshot, cross_check)
+        if not out["ok"]:
+            span.set_attributes({"rf.ok": False, "rf.stage": out["stage"], "rf.error_count": len(out["errors"])})
+            span.set_status(Status(StatusCode.ERROR, out["stage"]))
+        else:
+            span.set_attributes({
+                "rf.ok": True, "rf.root_cause": out["diagnosis"]["root_cause"],
+                "rf.confidence": out["diagnosis"]["confidence"], "rf.attempts": out["meta"]["attempts"],
+                "rf.flags": core.answer_flags(out["diagnosis"]),
+                "rf.guard.status": out["guards"]["status"],
+                "rf.guard.ungrounded_count": len(out["guards"]["grounding"]["ungrounded"]),
+                "rf.guard.self_talk": bool(out["guards"]["self_talk"])})
+            if "cross_check" in out:
+                span.set_attributes({"rf.cross_check.status": out["cross_check"]["status"],
+                                     "rf.cross_check.rule_root_cause": out["cross_check"]["rule_root_cause"]})
+        return out
+
+
+async def _diagnose_inner(snapshot: dict[str, Any], cross_check: bool) -> dict[str, Any]:
     errs = core.structural_errors(snapshot)
     if errs:
         return {"ok": False, "stage": "input", "errors": errs}
@@ -63,7 +87,7 @@ async def _diagnose_one(snapshot: dict[str, Any], cross_check: bool) -> dict[str
         ans, meta = await client().diagnose(snapshot)
     except core.ModelError as e:
         return {"ok": False, "stage": "model", "errors": [str(e)]}
-    out = {"ok": True, "diagnosis": ans, "meta": meta}
+    out = {"ok": True, "diagnosis": ans, "meta": meta, "guards": guards.check(snapshot, ans)}
     if cross_check:
         ref = core.rule_check(snapshot)
         rc_agree = ans["root_cause"] == ref["root_cause"]
@@ -89,7 +113,9 @@ def check_snapshot(snapshot: dict[str, Any]) -> dict[str, Any]:
 @mcp.tool(description="Diagnose one 4G sector with the distilled RF model. Input: snapshot with context, "
                       "hours_observed, kpi, peer_median, nr (null if no co-sited 5G); see rf://example-snapshot. "
                       "Returns the model's JSON diagnosis (data_quality, evidence, reasoning, root_cause, confidence, "
-                      "recommendations), latency, and a cross-check against the rule engine (status agree or REVIEW).")
+                      "recommendations), latency, output guardrails (numbers in evidence grounded in the snapshot, no "
+                      "scratch-pad text; status pass or warn) and a cross-check against the rule engine "
+                      "(status agree or REVIEW).")
 async def diagnose_sector(snapshot: dict[str, Any], cross_check: bool = True) -> dict[str, Any]:
     return await _diagnose_one(snapshot, cross_check)
 
@@ -112,13 +138,15 @@ async def diagnose_sectors(sectors: list[dict[str, Any]], max_concurrency: int =
         d = r["diagnosis"]
         return {"id": sid, "ok": True, "root_cause": d["root_cause"], "confidence": d["confidence"],
                 "data_quality_flags": core.answer_flags(d), "cross_check": r["cross_check"]["status"],
-                "rule_root_cause": r["cross_check"]["rule_root_cause"], "latency_s": r["meta"]["latency_s"]}
+                "rule_root_cause": r["cross_check"]["rule_root_cause"], "guards": r["guards"]["status"],
+                "latency_s": r["meta"]["latency_s"]}
 
     rows = await asyncio.gather(*(one(i, it) for i, it in enumerate(sectors)))
     ok = [r for r in rows if r["ok"]]
     return {"n": len(rows), "n_ok": len(ok),
             "root_cause_counts": dict(Counter(r["root_cause"] for r in ok).most_common()),
             "needs_review": [r["id"] for r in ok if r["cross_check"] == "REVIEW"],
+            "guard_warnings": [r["id"] for r in ok if r["guards"] == "warn"],
             "failed": [r["id"] for r in rows if not r["ok"]], "results": rows}
 
 

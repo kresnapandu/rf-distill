@@ -1,0 +1,12 @@
+{
+  "n": 500,
+  "valid_json": 1.0,
+  "root_cause": 0.99,
+  "flags": 1.0,
+  "both": 0.99,
+  "guards": {
+    "grounding_mean": 1.0,
+    "ungrounded_answer_rate": 0.0,
+    "self_talk_rate": 0.066
+  }
+}

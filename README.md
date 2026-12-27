@@ -6,6 +6,38 @@ Teacher: Qwen3.8-27B (AWQ INT4, `cyankiwi/Qwen3.8-27B-AWQ-INT4`), prompted with 
 - Adapter (KD, α=0.5): [crashna/rf-distill-qwen3.5-2b-kd](https://huggingface.co/crashna/rf-distill-qwen3.5-2b-kd)
 - Data (scenarios, teacher answers, top-20 logprobs): [crashna/rf-distill-kd-data](https://huggingface.co/datasets/crashna/rf-distill-kd-data)
 
+## Summary
+
+An end-to-end model-engineering project: distill a 27B LLM that needs a long expert prompt into a 2B model that needs none, then quantize, serve and operate it.
+
+**Task.** Input: a JSON KPI snapshot of one LTE sector (busy-hour radio KPIs, peer medians, optional co-sited 5G NR). Output: a JSON diagnosis with data-quality issues, evidence, reasoning, one of 12 root causes, confidence and recommendations.
+
+**What was built**
+
+- **Data.** A synthetic scenario generator: 5,000 KPI snapshots, 12 root-cause classes, and ~18% of records with injected OSS data-quality faults (sentinel values, summed ratios, placeholder zeros, unit mismatches). Labels come from a rule engine; validation finds 0 label mismatches.
+- **Teacher.** Qwen3.8-27B (AWQ INT4) on vLLM with tensor parallelism over 2× T4, fp16, JSON-schema-constrained decoding, prompted with a long RF troubleshooting playbook. For every answer token it records the top-20 logprobs: 2.58M tokens over 4,498 answers.
+- **Rejection sampling.** An answer is kept only if its root cause and every data-quality flag match the label; failures are resampled (n=4, up to 2 rounds). 4,498 of 4,500 training scenarios accepted. Test answers are first-pass only, so the teacher score is honest: 96.0%.
+- **Distillation.** Qwen3.5-2B student, trained without the playbook (context distillation). Loss: 0.5 · KL(teacher top-20, renormalized ‖ student) + 0.5 · CE. LoRA r64 on all language-model linear layers (67.3M trainable), fp16 base with autocast, gradient checkpointing, gradient accumulation 16. An SFT baseline (α = 0) was trained in parallel on the second GPU with identical data, steps and LoRA, so α is the only difference.
+- **Evaluation.** 500 held-out scenarios, schema-constrained decoding, greedy and teacher-matched sampling, against the untrained 2B with and without the playbook.
+- **Inference.** Merged the adapter, quantized with llm-compressor (W8A8 SmoothQuant + GPTQ, W4A16 GPTQ g128), and benchmarked each variant behind `vllm serve` (TTFT, time per token, throughput at 1/8/32 concurrent requests).
+- **Application and LLMOps.** An MCP server exposing the model as agent tools with a rule-engine cross-check; numeric-grounding and self-talk guardrails; OpenTelemetry tracing (GenAI semantic conventions); a label-free monitoring report with drift detection; and a CI release gate on accuracy, per-class recall and guardrail rates.
+
+**Key results (500 held-out test scenarios)**
+
+| | fully correct (root cause + all flags) |
+|---|---|
+| Qwen3.5-2B, untrained, with playbook | 20.4% |
+| Teacher Qwen3.8-27B, with playbook | 96.0% |
+| Student, SFT only | 94.6% |
+| **Student, KD (logits)** | **99.0%** |
+
+- Logit distillation beats SFT on the same data. The gain is in data-quality detection: summed-ratio CQI (`ratio_summed:cqi_avg`) is caught in 23/23 test cases by KD and 0/23 by SFT. Val KL to the teacher: 0.074 (KD) vs 0.187 (SFT).
+- The student exceeds the teacher because it learned only from label-verified teacher answers on a rule-generated task. This shows the playbook moved into the weights with no accuracy loss; it does not show the 2B model is a better RF engineer than the 27B.
+- W4A16 keeps 99.0% at 2.41 GB (vs 4.45 GB fp16) and answers one request in 6.4 s vs 16.0 s (2.5×) on a single T4.
+- The grounding guardrail found an arithmetic slip that accuracy cannot see (a wrong 2.5 × ISD value with the right root cause). Model `confidence` was "high" on all 500 answers, including the wrong ones, so review is triggered by the cross-check and guardrails instead.
+
+**Stack.** PyTorch, Hugging Face Transformers, PEFT/LoRA, vLLM, llm-compressor, MCP, OpenTelemetry, GitHub Actions. All GPU work on free Kaggle T4s.
+
 | Step | What | Where | Status |
 |---|---|---|---|
 | 1 | Synthetic KPI scenarios + rule-based labels | `generator/` | done |
